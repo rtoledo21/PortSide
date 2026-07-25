@@ -1,0 +1,10 @@
+[package]
+name = "portside"
+version = "0.1.0"
+edition = "2021"
+
+# No dependencies yet — US-001 (core engine scaffolding) is pure std Rust.
+# clap lands with US-002, reqwest with US-003 (see tripwire-project-plan.md §3,
+# ADR-002). Per Engineering Standards Tenet 3 / Pre-Merge Checklist, each new
+# crate gets a one-line justification comment at the point it's introduced.
+[dependencies]
