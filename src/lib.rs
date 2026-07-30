@@ -10,4 +10,5 @@
 //! @consumed-by main.rs (US-002); checks/*.rs (US-003+)
 
 pub mod checks;
+pub mod cli;
 pub mod engine;

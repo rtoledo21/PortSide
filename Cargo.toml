@@ -3,8 +3,33 @@ name = "portside"
 version = "0.1.0"
 edition = "2021"
 
-# No dependencies yet — US-001 (core engine scaffolding) is pure std Rust.
-# clap lands with US-002, reqwest with US-003 (see tripwire-project-plan.md §3,
-# ADR-002). Per Engineering Standards Tenet 3 / Pre-Merge Checklist, each new
-# crate gets a one-line justification comment at the point it's introduced.
 [dependencies]
+# clap (derive feature): CLI argument parsing for US-002. Not a fresh
+# evaluation — this is ADR-002's already-committed crate choice for this
+# purpose (tripwire-project-plan.md §3); the derive feature keeps the
+# Cli/Commands definitions declarative rather than hand-rolled matching.
+clap = { version = "4", features = ["derive"] }
+# reqwest (blocking, rustls, default-features=false): HTTP client for
+# US-003's captive portal check. ADR-002's committed crate choice; the
+# *blocking* feature specifically is a US-003-scoped design call, not part
+# of the ADR — it keeps Check::run's synchronous signature (US-001)
+# unchanged rather than threading async/tokio through the whole engine for
+# one HTTP call. See checks/captive_portal.rs @remarks for the reasoning
+# and the testing-tool consequence (mockito instead of wiremock below).
+# rustls + webpki-roots (default-tls disabled) avoids a native TLS/openssl
+# dependency, per ADR-002, and bundles root certs rather than reading the
+# OS trust store — matching the "single static binary, no runtime
+# dependencies" goal in tripwire-project-plan.md §1. Note for anyone
+# copying this: reqwest 0.13 split the old combined "rustls-tls" feature
+# name into separate "rustls" + "webpki-roots"/"rustls-native-certs".
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "rustls", "webpki-roots"] }
+
+[dev-dependencies]
+# mockito: synchronous HTTP mock server for testing the blocking captive
+# portal check. Deliberately not wiremock, despite that being
+# EngineeringStandards-Rust.md's general recommendation — wiremock is
+# async-only, and reqwest's blocking client panics if invoked from inside
+# an already-running tokio runtime, which an async wiremock test would be.
+# mockito exposes a synchronous API that matches this check's synchronous
+# design. (Standards doc being corrected to note this split.)
+mockito = "1"

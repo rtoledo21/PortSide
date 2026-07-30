@@ -68,3 +68,5 @@ pub enum CheckResult {
 /// any shared state yet. See `@remarks` above.
 #[derive(Debug, Default)]
 pub struct Context;
+
+pub mod captive_portal;
